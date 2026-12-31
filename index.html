@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fliperama</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#342f33">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fliperama">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="tela"></main>
+<nav id="nav" aria-label="Seções"></nav>
+<dialog id="dlg"><form id="frm" novalidate></form></dialog>
+<dialog id="menu"></dialog>
+<div id="toast" role="status" hidden></div>
+<input id="arq" type="file" accept=".json,application/json" hidden>
+<script src="dados.js"></script>
+<script src="telas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

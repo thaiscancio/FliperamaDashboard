@@ -1,0 +1,39 @@
+/* Navegação e ações */
+const SEC=[['inicio','Início'],['missoes','Missões'],['jogos','Jogos'],['livros','Livros'],['filmes','Filmes e séries'],['metas','Metas'],['desejos','Desejos'],['colecoes','Coleções'],['escola','Escola'],['premios','Prêmios'],['medalhas','Medalhas'],['ajustes','Ajustes']];
+const rota=()=>T[location.hash.slice(1)]?location.hash.slice(1):'inicio';
+function draw(){const r=rota();$('tela').innerHTML=T[r]();$('nav').innerHTML=SEC.slice(0,4).map(([k,n])=>`<button data-a="ir" data-v="${k}" ${r===k?'aria-current="page"':''}>${ic(k)}${n}</button>`).join('')+`<button data-a="menu" ${SEC.slice(0,4).some(s=>s[0]===r)?'':'aria-current="page"'}>${ic('menu')}Mais</button>`}
+let tt;aviso=(m,b,f)=>{const t=$('toast');clearTimeout(tt);t.textContent=m;t.hidden=false;const pai=document.querySelector('dialog[open]')||document.body;pai.append(t);if(b){const x=document.createElement('button');x.textContent=b;x.onclick=()=>{t.hidden=true;f()};t.append(x)}tt=setTimeout(()=>t.hidden=true,b?8000:3000)};
+const salva=()=>{grava();draw()};
+/* guarda o estado antes de apagar, para poder desfazer */
+function desfaz(m,f){const a=JSON.stringify(S);f();salva();aviso(m,'Desfazer',()=>{S=JSON.parse(a);salva()})}
+let frm=null,fot=null;
+function campo([k,l,t,r,o,h],v){const i='f_'+k,x=v[k]??'',s=h?`<small>${h}</small>`:'';
+  if(t==='dias')return`<div><b>${l}</b><div class="ops" style="margin:6px 0">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" id="${i+d}" ${v[k]?.includes(d)?'checked':''}><span>${DS[d]}</span></label>`).join('')}</div><small class="m">${h}</small></div>`;
+  if(t==='img')return`<div><b>${l}</b><div class="lin" style="margin-top:6px"><img class="prev" id="fpre" alt="" ${F.has(x)?`src="${esc(F.get(x))}"`:'hidden'}><label class="b2" style="border-radius:8px;padding:10px 14px;position:relative">Escolher foto<input type="file" accept="image/*" id="ffoto" style="position:absolute;inset:0;opacity:0"></label><button type="button" class="ln" data-a="semfoto" id="fsem" ${F.has(x)?'':'hidden'}>Tirar</button></div></div>`;
+  let c;if(t==='sel')c=`<select id="${i}">${o.map(y=>{const[a,b]=Array.isArray(y)?y:[y,y];return`<option value="${esc(a)}" ${String(x)===a||(a===''&&!x)?'selected':''}>${esc(b)}</option>`}).join('')}</select>`;else if(t==='area')c=`<textarea id="${i}" rows="4">${esc(x)}</textarea>`;else c=`<input id="${i}" ${t==='num'?'inputmode="decimal"':`type="${t}"`} autocomplete="off" value="${esc(t==='num'?String(x).replace('.',','):x)}">`;
+  return`<label>${l}${c}${s}</label>`}
+function abre(n,id){if($('menu').open)$('menu').close();const o=FO[n](id);frm={n,id,o};fot=undefined;$('frm').innerHTML=`<h2>${esc(o.t)}</h2>${o.f.map(c=>campo(c,o.v)).join('')}<p id="ferr" role="alert"></p><div class="lin sp">${o.del?'<button type="button" class="ln" data-a="apaga">Apagar</button>':'<span></span>'}<div class="lin"><button type="button" class="b2" data-a="fecha">Cancelar</button><button class="b1" id="fok">${o.b||'Salvar'}</button></div></div>`;$('dlg').showModal()}
+$('frm').onsubmit=async e=>{e.preventDefault();const v={},er=(m,k)=>{$('ferr').textContent=m;$('f_'+k)?.focus()};
+  for(const[k,l,t,q]of frm.o.f){if(t==='img')continue;if(t==='dias'){v[k]=[0,1,2,3,4,5,6].filter(d=>$('f_'+k+d).checked);continue}const x=$('f_'+k).value.trim();v[k]=t==='num'?num(x):x;if(t==='num'&&x&&v[k]==null)return er(`Confira o número em "${l}".`,k);if(q&&(v[k]===''||v[k]==null))return er(`Falta preencher "${l}".`,k)}
+  const an=frm.o.v?.img;if(fot){const id=nid();try{await poeF(id,fot)}catch{return er('Não consegui guardar a foto.')}v.img=id}else if(fot===null)v.img='';
+  $('toast').hidden=true;const m=frm.o.ok(v);if(typeof m==='string')return er(m);if(fot!==undefined)tiraF(an);$('dlg').close();salva()};
+$('frm').onchange=async e=>{if(e.target.id!=='ffoto')return;const f=e.target.files[0];if(!f)return;$('fok').disabled=true;try{fot=await encolhe(f);$('fpre').src=fot;$('fpre').hidden=$('fsem').hidden=false;$('ferr').textContent=''}catch{$('ferr').textContent='Não consegui abrir essa foto. Tente outra.'}$('fok').disabled=false};
+const A={form:d=>abre(d.n,d.id),fecha:()=>$('dlg').close(),apaga:()=>{const f=frm.o.del;$('dlg').close();desfaz('Apagado.',f)},semfoto:()=>{fot=null;$('fpre').hidden=$('fsem').hidden=true},
+ir:d=>{if($('menu').open)$('menu').close();if(rota()===d.v)draw();location.hash=d.v;scrollTo(0,0)},menux:()=>$('menu').close(),ui:d=>{ui[d.k]=d.v;draw()},
+menu:()=>{$('menu').innerHTML=`<div class="ed"><div class="lin sp"><h2>Escolha a fase</h2>${bt('menux','Fechar','','ln')}</div><div class="atl">${SEC.map(([k,n])=>bt('ir',ic(k)+n,`data-v="${k}"`,'')).join('')}</div></div>`;$('menu').showModal()},
+mis:d=>{const m=acha('missoes',d.id),h=hoje(),k=`m:${m.id}:${h}`;if(S.log[k]){perde(k);if(!m.dias?.length)m.ok=''}else{ganha(k,m.p);if(!m.dias?.length)m.ok=h}salva()},
+sug:d=>{const[t,p,dias]=SUG[d.v];S.missoes.push({id:nid(),t,p,dias:[...dias],data:''});salva();aviso('Missão adicionada.')},
+prova:d=>{const x=acha('provas',d.id),k='prova:'+x.id;x.ok=x.ok?'':hoje();x.ok?ganha(k,15,x.t):perde(k);salva()},
+conclui:d=>{const x=acha(d.l,d.id);x.st='feito';ganha(`${d.l}:${x.id}`,EST[d.l].p,x.t);salva()},
+etapa:d=>{const e=acha('metas',d.id).et.find(x=>x.id===d.v),k=`et:${d.id}:${d.v}`;e.ok=!e.ok;e.ok?ganha(k,10,e.t):perde(k);salva()},metaok:d=>{const m=acha('metas',d.id),k='meta:'+m.id;m.ok=m.ok?'':hoje();m.ok?ganha(k,100,m.t):perde(k);salva()},
+realiza:d=>desfaz('Desejo realizado!',()=>{acha('desejos',d.id).ok=hoje()}),item:d=>{const x=acha('colecoes',d.id).it.find(i=>i.id===d.v);x.ok=!x.ok;salva()},
+troca:d=>{const p=acha('premios',d.id);if(moedas()<p.v)return;desfaz(`Trocou por: ${p.t}`,()=>{S.gastos[nid()]={v:p.v,t:p.t,d:hoje()}})},destroca:d=>{delete S.gastos[d.id];salva()},
+copia:async()=>{const n=`fliperama-${hoje()}.json`,f=new File([JSON.stringify({app:CH,em:hoje(),dados:S,fotos:Object.fromEntries(F)})],n,{type:'application/json'});if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);aviso('Cópia salva nos arquivos.')},volta:()=>$('arq').click()};
+$('arq').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch{}const d=o?.dados,li=v=>Array.isArray(v)&&v.every(x=>x&&typeof x==='object'&&/^\w+$/.test(x.id));if(o?.app!==CH||!d||!LIS.every(l=>li(d[l]))||!d.colecoes.every(c=>li(c.it))||!d.metas.every(m=>!m.et||li(m.et)))return aviso('Esse arquivo não é uma cópia do Fliperama.');
+  for(const[k,v]of Object.entries(o.fotos||{}))if(/^data:image\//.test(v))await poeF(k,v).catch(()=>{});desfaz('Cópia aberta.',()=>{S={...novo(),...d}})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset)});
+document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.f!=='item')return;e.preventDefault();const i=f.querySelector('input'),c=acha('colecoes',f.dataset.id),n=i.value.split(',').map(x=>x.trim()).filter((x,k,l)=>x&&l.findIndex(y=>y.toLowerCase()===x.toLowerCase())===k&&!c.it.some(y=>y.t.toLowerCase()===x.toLowerCase()));if(!n.length)return;n.forEach(t=>c.it.push({id:nid(),t,ok:false}));salva();$('nit').focus()});
+addEventListener('hashchange',()=>{ui.col='';for(const i of['dlg','menu'])if($(i).open)$(i).close();draw();scrollTo(0,0)});
+let vd=hoje();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vd!==hoje()){vd=hoje();draw()}});
+draw();carrega().then(()=>{if(F.size&&!$('dlg').open)draw();if(!S.cfg.nome)abre('perfil')});
+navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});

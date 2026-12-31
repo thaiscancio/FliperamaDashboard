@@ -1,0 +1,21 @@
+FLIPERAMA - como colocar no celular
+
+1. Entre em github.com e crie uma conta, se ainda nao tiver.
+2. Clique em New repository. Nome: fliperama. Deixe como Public e clique em Create repository.
+3. Clique em "uploading an existing file".
+4. Descompacte o zip, abra a pasta fliperama e arraste TUDO o que esta dentro dela,
+   inclusive a pasta "fontes". Depois clique em Commit changes.
+5. Va em Settings > Pages. Em Branch escolha main e / (root). Clique em Save.
+6. Espere alguns minutos e atualize a pagina. O link aparece no topo:
+   https://SEU-USUARIO.github.io/fliperama/
+7. Mande o link para quem vai usar.
+
+NO CELULAR
+iPhone: abra no Safari > Compartilhar > Adicionar a Tela de Inicio.
+        Preencha o nome so depois, abrindo pelo icone.
+Android: abra no Chrome > tres pontinhos > Instalar app ou Adicionar a tela inicial.
+
+IMPORTANTE
+- O site e publico, mas so contem o app vazio. O que cada um escreve fica no proprio aparelho.
+- Nunca envie para o GitHub os arquivos de copia de seguranca (fliperama-DATA.json).
+- Fontes: VT323 e Nunito, licenca SIL Open Font License.
